@@ -99,7 +99,7 @@ Delete a draft email campaign.
 
 ## email-campaigns start
 
-Start sending a draft email campaign now.
+Start sending a draft email campaign. The content is reviewed first: the campaign turns `scheduled` and normally starts about five minutes later, or moves to `under_review` if the review holds it.
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
@@ -114,7 +114,7 @@ Schedule a draft email campaign.
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--id` | string | Yes | Email campaign ID |
-| `--datetime` | string | Yes | When to send the campaign, ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`), in the future and at most a month ahead |
+| `--datetime` | string | Yes | When to send the campaign, ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`), at least five minutes and at most a month ahead |
 
 ---
 

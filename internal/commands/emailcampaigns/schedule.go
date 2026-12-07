@@ -44,7 +44,7 @@ func NewCmdSchedule(f *cmdutil.Factory) *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&campaignID, "id", "", "Email campaign ID (required)")
-	cmd.Flags().StringVar(&datetime, "datetime", "", "When to send the campaign, ISO 8601 (required)")
+	cmd.Flags().StringVar(&datetime, "datetime", "", "When to send the campaign, ISO 8601, at least five minutes and at most a month ahead (required)")
 
 	return cmd
 }

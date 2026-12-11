@@ -4,6 +4,31 @@ Detailed flag specifications for `mailtrap contacts`, `mailtrap contact-lists`, 
 
 ---
 
+## contacts list
+
+List the account's contacts, one page at a time. Filters combine: a contact must match all of them. Only the filters you pass are sent.
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--list-id` | int | No | Only contacts in this contact list |
+| `--segment-id` | int | No | Only contacts that match this contact segment, unsubscribed ones included |
+| `--status` | string | No | Only contacts with this subscription status: `subscribed`, `unsubscribed` |
+| `--email` | string | No | Only contacts whose email contains this text (case-insensitive) |
+| `--per-page` | int | No | Number of contacts per page (default 25, max 50) |
+| `--token` | string | No | Cursor for the next page, from `next_token` of the previous response |
+
+The token is a cursor, not a page number, and there is no total count. The next page needs the same filters and page size, so the `Next page:` footer repeats them: `Next page: --token <cursor> --segment-id 12 --status subscribed`. An unknown `--status`, an unknown `--segment-id` or a malformed `--token` gets `API error 422` instead of being ignored.
+
+**Output:** Table of contacts with ID, email, status, and creation and update times (Unix milliseconds). With `--output json`, the full response object is printed: `.data` holds the contacts (with `list_ids` and `fields`) and `.pagination.next_token` the next cursor (`null` on the last page).
+
+```bash
+mailtrap contacts list --segment-id 12 --status subscribed
+mailtrap contacts list --segment-id 12 --status subscribed --token <NEXT_TOKEN>
+mailtrap contacts list --email "@acme.com" -o json | jq -r '.pagination.next_token // empty'
+```
+
+---
+
 ## contacts get
 
 Get a specific contact.

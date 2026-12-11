@@ -162,6 +162,8 @@ mailtrap tokens create --name "ci-token" --permissions '[{"resource_type":"accou
 mailtrap tokens reset --id 42 --expires-at never
 
 # Contacts
+mailtrap contacts list --segment-id 12 --status subscribed
+mailtrap contacts list --segment-id 12 --status subscribed --token <NEXT_TOKEN>
 mailtrap contacts create --email "user@example.com" --first-name "John"
 mailtrap contacts update --id <CONTACT_ID> \
   --subscription-topics '[{"subscription_topic_id":7,"domain_id":4321,"status":"unsubscribed"}]'
@@ -203,7 +205,7 @@ mailtrap domains list --output text
 export MAILTRAP_OUTPUT=json
 ```
 
-With `--output json`, commands print the API response as returned. Paginated lists (`inbound messages list`, `inbound threads list`, `email-logs list`, `email-campaigns list`, `subscription-topics list`, `templates list`, `tracking-opt-outs list`) print the full response object, so the next-page cursor and, where the API provides one, the total count are available to scripts:
+With `--output json`, commands print the API response as returned. Paginated lists (`contacts list`, `inbound messages list`, `inbound threads list`, `email-logs list`, `email-campaigns list`, `subscription-topics list`, `templates list`, `tracking-opt-outs list`) print the full response object, so the next-page cursor and, where the API provides one, the total count are available to scripts:
 
 ```bash
 mailtrap inbound messages list --inbox-id 735 -o json | jq -r '.last_id // empty'
@@ -224,7 +226,7 @@ mailtrap inbound messages list --inbox-id 735 -o json | jq -r '.last_id // empty
 | **Stats** | `stats get`, `stats by-domain`, `stats by-category`, `stats by-esp`, `stats by-date` |
 | **Email Logs** | `email-logs list`, `email-logs get` |
 | **Inbound** | `inbound folders list/get/create/update/delete`, `inbound inboxes list/get/create/update/delete`, `inbound messages list/get/delete/reply/reply-all/forward`, `inbound threads list/get/delete`, `inbound forward-rules list/get/create/update/delete` |
-| **Contacts** | `contacts get`, `contacts create`, `contacts update`, `contacts delete`, `contacts import`, `contacts export`, `contacts import-status`, `contacts export-status`, `contacts create-event` |
+| **Contacts** | `contacts list`, `contacts get`, `contacts create`, `contacts update`, `contacts delete`, `contacts import`, `contacts export`, `contacts import-status`, `contacts export-status`, `contacts create-event` |
 | **Contact Lists** | `contact-lists list`, `contact-lists get`, `contact-lists create`, `contact-lists update`, `contact-lists delete` |
 | **Contact Fields** | `contact-fields list`, `contact-fields get`, `contact-fields create`, `contact-fields update`, `contact-fields delete` |
 | **Email Campaigns** | `email-campaigns list`, `email-campaigns get`, `email-campaigns create`, `email-campaigns update`, `email-campaigns delete`, `email-campaigns start`, `email-campaigns schedule`, `email-campaigns cancel`, `email-campaigns terminate`, `email-campaigns reset`, `email-campaigns stats` |

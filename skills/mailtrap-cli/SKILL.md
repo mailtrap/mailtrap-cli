@@ -34,6 +34,7 @@ Table and text output show a summary and, for paginated lists, a `Next page: --<
 
 | Command | Items | Total | Next-page cursor → flag |
 |---------|-------|-------|-------------------------|
+| `contacts list` | `.data` | – | `.pagination.next_token` → `--token` (repeat the filters and `--per-page`) |
 | `inbound messages list` | `.data` | `.total_count` | `.last_id` → `--last-id` |
 | `inbound threads list` | `.data` | `.total_count` | `.last_id` → `--last-id` |
 | `email-logs list` | `.messages` | `.total_count` | `.next_page_cursor` → `--cursor` |

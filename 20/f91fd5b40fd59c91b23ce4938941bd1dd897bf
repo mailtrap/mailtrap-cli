@@ -1,0 +1,38 @@
+README.md
+  h_68ae9308e52348 174-182,217,240
+cmd/root.go
+  h_68ae9308e52348 18,83
+docs/TEST_PLAN.md
+  h_68ae9308e52348 58,414-434,478,509-510
+internal/commands/contact_segments/conditions.go
+  h_68ae9308e52348 1-39
+internal/commands/contact_segments/contact_segments.go
+  h_68ae9308e52348 1-21
+internal/commands/contact_segments/contact_segments_test.go
+  h_68ae9308e52348 1-454
+internal/commands/contact_segments/create.go
+  h_68ae9308e52348 1-64
+internal/commands/contact_segments/delete.go
+  h_68ae9308e52348 1-49
+internal/commands/contact_segments/get.go
+  h_68ae9308e52348 1-80
+internal/commands/contact_segments/list.go
+  h_68ae9308e52348 1-80
+internal/commands/contact_segments/update.go
+  h_68ae9308e52348 1-72
+skills/mailtrap-cli/SKILL.md
+  h_68ae9308e52348 38,72,96
+skills/mailtrap-cli/references/contacts.md
+  h_68ae9308e52348 3,14,204-282
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "20f91fd5b40fd59c91b23ce4938941bd1dd897bf",
+  "prompts": {},
+  "humans": {
+    "h_68ae9308e52348": {
+      "author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}

@@ -50,11 +50,12 @@ These were discovered during integration testing and are important for correct i
 | `GET /billing/usage` | `{"billing": {...}, "testing": {...}, "sending": {...}}` | Nested object, not array |
 | `GET /stats` | Requires `start_date` param | Returns error without it |
 | `GET /api_tokens` | `{"errors": "Access forbidden"}` | May require admin-level token |
-| `GET /contacts` | 404 (HTML page) | Endpoint may not exist or requires different path |
+| `GET /contacts` | `{"data": [...], "pagination": {...}}` | Cursor pagination: `token` is an opaque string, no total; filters `list_id`, `segment_id`, `status`, `email` |
 | `GET /suppressions` | `[...]` | Flat array |
 | `GET /templates` | `{"data": [...], "pagination": {...}}` | Page-token pagination, no total |
 | `GET /api/subscription_topics` | `{"data": [...], "pagination": {...}}` | Token-scoped (no account ID); page-token pagination, no total; `403` with an empty body on accounts without subscription topics |
 | `GET /contacts/lists` | `[...]` | Flat array |
+| `GET /contacts/segments` | `{"data": [...], "pagination": {...}}` | Page-token pagination, no total; `GET /contacts/segments/{id}` adds `stats` |
 | `GET /contacts/fields` | `[...]` | Flat array |
 | `GET /account_accesses` | `[...]` | Flat array |
 | `GET /permissions/resources` | `[...]` | Flat array |
@@ -193,14 +194,12 @@ Tests are organized by endpoint group. Each test specifies:
 
 ## 10. Contacts
 
-**Note:** The `GET /contacts` endpoint returned 404 during testing. May require a different API path or feature flag.
-
 | # | Test | Command | Expected |
 |---|------|---------|----------|
 | 10.1 | Create contact | `mailtrap contacts create --email "test@integration.com"` | New contact in output |
 | 10.2 | Get contact | `mailtrap contacts get --id <CONTACT_ID>` | Single contact details |
 | 10.3 | Update contact | `mailtrap contacts update --id <CONTACT_ID> --first-name "Test"` | Updated contact; email unchanged |
-| 10.4 | List contacts | `mailtrap contacts list` | Table with contacts (may 404 — investigate) |
+| 10.4 | List contacts | `mailtrap contacts list` | Table with ID, EMAIL, STATUS, CREATED_AT, UPDATED_AT; `Next page: --token <cursor>` when there are more than 25 contacts |
 | 10.5 | Import contacts | `mailtrap contacts import --file contacts.csv` | Import initiated |
 | 10.6 | Import status | `mailtrap contacts import-status --id <IMPORT_ID>` | Status details |
 | 10.7 | Export contacts | `mailtrap contacts export --status subscribed` | Export initiated |
@@ -209,6 +208,10 @@ Tests are organized by endpoint group. Each test specifies:
 | 10.10 | Delete contact | `mailtrap contacts delete --id <CONTACT_ID>` | Success message |
 | 10.11 | Update without flags | `mailtrap contacts update --id <CONTACT_ID>` | Error: `at least one attribute flag is required`; no request sent |
 | 10.12 | Invalid email | `mailtrap contacts create --email "not-an-email"` | `Error: API error 422: email is invalid` |
+| 10.13 | List contacts (JSON) | `mailtrap contacts list --output json` | Valid JSON object with `data` and `pagination`; `pagination.next_token` is a string or `null` |
+| 10.14 | Filter contacts | `mailtrap contacts list --list-id <LIST_ID> --status subscribed --email "@example.com"` | Only subscribed contacts of that list whose email contains `@example.com` |
+| 10.15 | Next page keeps filters | `mailtrap contacts list --status subscribed --per-page 1`, then run the `Next page:` hint | Hint is `--token <cursor> --status subscribed --per-page 1`; it prints one other subscribed contact |
+| 10.16 | Invalid status filter | `mailtrap contacts list --status active` | `Error: API error 422: status must be one of: subscribed, unsubscribed` |
 
 **Cleanup:** Delete created contact.
 
@@ -408,6 +411,27 @@ Prerequisite: Send an email with an attachment to the sandbox.
 
 **Cleanup:** Delete the campaign created in 23.7 and the contacts imported in 23.11.
 
+## 24. Contact Segments
+
+**Note:** Needs a contact list `<LIST_ID>` with a few contacts, one of them unsubscribed.
+
+| # | Test | Command | Expected |
+|---|------|---------|----------|
+| 24.1 | Create segment | `mailtrap contact-segments create --name "test-segment" --conditions '[[{"name":"list_ids","operator":"equal","value":[<LIST_ID>]}]]'` | New segment; CONDITIONS shows the condition |
+| 24.2 | List segments | `mailtrap contact-segments list` | Table with ID, NAME, CONDITIONS, CREATED AT, UPDATED AT; contains `test-segment` |
+| 24.3 | List segments (JSON) | `mailtrap contact-segments list --output json` | Valid JSON object with `data` and `pagination`; no `stats` |
+| 24.4 | Get segment | `mailtrap contact-segments get --id <SEGMENT_ID>` | CONTACTS is the number of contacts in the list, SUBSCRIBED CONTACTS one less |
+| 24.5 | Contacts of the segment | `mailtrap contacts list --segment-id <SEGMENT_ID>` | The list's contacts, the unsubscribed one included; with `--status subscribed` it is left out |
+| 24.6 | Rename only | `mailtrap contact-segments update --id <SEGMENT_ID> --name "test-segment-renamed"` | New name; CONDITIONS unchanged |
+| 24.7 | Clear conditions | `mailtrap contact-segments update --id <SEGMENT_ID> --conditions '[]'` | CONDITIONS is `[]`; `get` shows both counts `0` |
+| 24.8 | Conditions from file | `mailtrap contact-segments update --id <SEGMENT_ID> --conditions-file conditions.json` | CONDITIONS matches the file |
+| 24.9 | Invalid condition | `mailtrap contact-segments create --name "bad-segment" --conditions '[[{"name":"email","operator":"after","value":"x"}]]'` | `Error: API error 422: conditions group 1, condition 1: ...`; no segment created |
+| 24.10 | Duplicate name | `mailtrap contact-segments create --name "test-segment-renamed"` | `Error: API error 422: name has already been taken` |
+| 24.11 | Conditions not an array | `mailtrap contact-segments update --id <SEGMENT_ID> --conditions null` | `Error: invalid --conditions: must be a JSON array`; no request sent |
+| 24.12 | Update without flags | `mailtrap contact-segments update --id <SEGMENT_ID>` | Error: `at least one of --name, --conditions or --conditions-file is required` |
+| 24.13 | Delete segment | `mailtrap contact-segments delete --id <SEGMENT_ID>` | Success message; `get` then gives `API error 404` |
+| 24.14 | Get missing ID | `mailtrap contact-segments get` | Error: `--id is required` |
+
 ---
 
 ## Discovered Bugs / Issues
@@ -416,7 +440,7 @@ Prerequisite: Send an email with an attachment to the sandbox.
 |---|----------|--------|-------------|
 | B1 | **High** | FIXED | `domains list` — API returns `{"data": [...]}`, added `domainListResponse` wrapper struct. Also updated `Domain` fields to match API (`domain_name`, `dns_verified`, `compliance_status`). |
 | B2 | **Medium** | FIXED | `email-logs list` — API returns `{"messages": [...], "total_count": N}`, added `emailLogListResponse` wrapper struct. Also updated `EmailLog` fields to match API (`message_id`, `from`, `to`). |
-| B3 | **Medium** | NOT A BUG | `contacts list` returns 404 — the Mailtrap API has no `GET /contacts` endpoint. Contacts can only be managed individually (get/create/update/delete). No `list` subcommand exists in the CLI. |
+| B3 | **Medium** | FIXED | `contacts list` returned 404 – the Mailtrap API had no `GET /contacts` endpoint. The API now has one, and `contacts list` uses it. |
 | B4 | **Low** | NOT A BUG | `tokens list` returns "Access forbidden" — this is an API permission issue requiring an admin-level token, not a CLI bug. The error message is surfaced correctly. |
 | B5 | **Low** | NOT A BUG | `stats get` requires `--start-date` — already enforced via `cobra.MarkFlagRequired("start-date")`. The CLI shows a clear error when omitted. |
 | B6 | **High** | FIXED | `tokens create` — request body was wrapped in an `api_token` key (`{"api_token": {"name": ..., "resources": [...]}}`), but the API expects a flat body (`{"name": ..., "resources": [...]}`). Removed the wrapper in `tokens/create.go`. |
@@ -451,6 +475,7 @@ Run tests in dependency order so earlier tests create resources needed by later 
 21. **Configure** (local config only)
 22. **Inbound** (CRUD for folders/inboxes/forward rules; messages/threads need received mail)
 23. **Subscription Topics** (read-only topics; campaign, contact and suppression topic fields on accounts with and without topics)
+24. **Contact Segments** (CRUD; needs a contact list with contacts)
 
 ---
 
@@ -467,7 +492,7 @@ Run tests in dependency order so earlier tests create resources needed by later 
 | Email Logs | 2 | 4 |
 | Contact Lists | 5 | 6 |
 | Contact Fields | 5 | 6 |
-| Contacts | 10 | 12 |
+| Contacts | 10 | 16 |
 | Projects | 5 | 6 |
 | Sandboxes | 10 | 11 |
 | Sandbox Send | 2 | 3 |
@@ -481,4 +506,5 @@ Run tests in dependency order so earlier tests create resources needed by later 
 | Configure | 1 | 2 |
 | Inbound | 24 | 30 |
 | Subscription Topics | 2 | 17 |
-| **Total** | **~117** | **~158** |
+| Contact Segments | 5 | 14 |
+| **Total** | **~122** | **~176** |

@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"reflect"
 	"strings"
 	"testing"
@@ -680,4 +681,201 @@ func TestContactsSubscriptionTopicsErrorsKeepMessage(t *testing.T) {
 			expectError(t, handler, []string{"create", "--email", "x@y.com", "--subscription-topics", `[{"subscription_topic_id":7,"domain_id":4321,"status":"subscribed"}]`}, tc.want)
 		})
 	}
+}
+
+const contactsListBody = `{"data":[` +
+	`{"id":"018dd5e3-f6d2-7c00-8f9b-e5c3f2d8a132","email":"john.smith@example.com","created_at":1742820600230,"updated_at":1742820600230,"list_ids":[1,2],"status":"subscribed","fields":{"first_name":"John"}},` +
+	`{"id":"018dd5e3-f6d2-7c00-8f9b-000000000002","email":"jane.doe@example.com","created_at":1742906999123,"updated_at":1742906999123,"list_ids":[3],"status":"unsubscribed","fields":{}}],` +
+	`"pagination":{"token":null,"prev_token":null,"next_token":"WzE3NDI5MDY5OTkxMjNd","first_url":"https://mailtrap.io/api/contacts?per_page=25",` +
+	`"prev_url":null,"current_url":"https://mailtrap.io/api/contacts?per_page=25","next_url":"https://mailtrap.io/api/contacts?per_page=25&token=WzE3NDI5MDY5OTkxMjNd"}}`
+
+func TestContactsList(t *testing.T) {
+	f, buf, cleanup := setupTest(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			t.Errorf("expected GET, got %s", r.Method)
+		}
+		if r.URL.Path != "/api/accounts/123/contacts" {
+			t.Errorf("unexpected path: %s", r.URL.Path)
+		}
+		if r.URL.RawQuery != "" {
+			t.Errorf("expected no query, got %q", r.URL.RawQuery)
+		}
+		if r.Header.Get("Api-Token") != "test-token" {
+			t.Errorf("expected Api-Token header 'test-token', got %q", r.Header.Get("Api-Token"))
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, contactsListBody)
+	})
+	defer cleanup()
+
+	cmd := contacts.NewCmdContacts(f)
+	cmd.SetArgs([]string{"list"})
+	cmd.SetOut(buf)
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	output := buf.String()
+	for _, want := range []string{"STATUS", "john.smith@example.com", "jane.doe@example.com", "unsubscribed", "1742820600230", "Next page: --token WzE3NDI5MDY5OTkxMjNd"} {
+		if !strings.Contains(output, want) {
+			t.Errorf("expected output to contain %q, got:\n%s", want, output)
+		}
+	}
+}
+
+func TestContactsListJSON(t *testing.T) {
+	f, buf, cleanup := setupTest(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, contactsListBody)
+	})
+	defer cleanup()
+
+	viper.Set("output", "json")
+
+	cmd := contacts.NewCmdContacts(f)
+	cmd.SetArgs([]string{"list"})
+	cmd.SetOut(buf)
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	var got, want map[string]interface{}
+	if err := json.Unmarshal(buf.Bytes(), &got); err != nil {
+		t.Fatalf("output is not a JSON object: %v\noutput:\n%s", err, buf.String())
+	}
+	json.Unmarshal([]byte(contactsListBody), &want)
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("expected the response unchanged\nwant: %v\ngot:  %v", want, got)
+	}
+}
+
+func TestContactsListFilters(t *testing.T) {
+	f, buf, cleanup := setupTest(func(w http.ResponseWriter, r *http.Request) {
+		want := url.Values{
+			"list_id":    {"3229"},
+			"segment_id": {"12"},
+			"status":     {"subscribed"},
+			"email":      {"john@"},
+			"per_page":   {"10"},
+			"token":      {"WzE3NDI4MjA2MDAyMzBd"},
+		}
+		if got := r.URL.Query(); !reflect.DeepEqual(got, want) {
+			t.Errorf("expected query %v, got %v", want, got)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, contactsListBody)
+	})
+	defer cleanup()
+
+	cmd := contacts.NewCmdContacts(f)
+	cmd.SetArgs([]string{"list", "--list-id", "3229", "--segment-id", "12", "--status", "subscribed",
+		"--email", "john@", "--per-page", "10", "--token", "WzE3NDI4MjA2MDAyMzBd"})
+	cmd.SetOut(buf)
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestContactsListSegmentOnly(t *testing.T) {
+	f, buf, cleanup := setupTest(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.RawQuery != "segment_id=12" {
+			t.Errorf("expected only segment_id=12, got %q", r.URL.RawQuery)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, contactsListBody)
+	})
+	defer cleanup()
+
+	cmd := contacts.NewCmdContacts(f)
+	cmd.SetArgs([]string{"list", "--segment-id", "12"})
+	cmd.SetOut(buf)
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestContactsListNextPageRepeatsFilters(t *testing.T) {
+	var requests []string
+	f, buf, cleanup := setupTest(func(w http.ResponseWriter, r *http.Request) {
+		requests = append(requests, r.URL.RawQuery)
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, contactsListBody)
+	})
+	defer cleanup()
+
+	cmd := contacts.NewCmdContacts(f)
+	cmd.SetArgs([]string{"list", "--segment-id", "12", "--status", "subscribed", "--list-id", "3", "--per-page", "2"})
+	cmd.SetOut(buf)
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	_, hint, found := strings.Cut(buf.String(), "Next page: ")
+	if !found {
+		t.Fatalf("expected next page footer, got:\n%s", buf.String())
+	}
+
+	cmd = contacts.NewCmdContacts(f)
+	cmd.SetArgs(append([]string{"list"}, strings.Fields(hint)...))
+	cmd.SetOut(buf)
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("unexpected error running the footer's command: %v", err)
+	}
+
+	first := "list_id=3&per_page=2&segment_id=12&status=subscribed"
+	if want := []string{first, first + "&token=WzE3NDI5MDY5OTkxMjNd"}; !reflect.DeepEqual(requests, want) {
+		t.Errorf("expected queries %v, got %v", want, requests)
+	}
+}
+
+func TestContactsListNextPageQuotesEmail(t *testing.T) {
+	f, buf, cleanup := setupTest(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, contactsListBody)
+	})
+	defer cleanup()
+
+	cmd := contacts.NewCmdContacts(f)
+	cmd.SetArgs([]string{"list", "--email", "o'brien"})
+	cmd.SetOut(buf)
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if want := `Next page: --token WzE3NDI5MDY5OTkxMjNd --email 'o'\''brien'`; !strings.Contains(buf.String(), want) {
+		t.Errorf("expected %q, got:\n%s", want, buf.String())
+	}
+}
+
+func TestContactsListLastPage(t *testing.T) {
+	f, buf, cleanup := setupTest(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, `{"data":[],"pagination":{"token":"WzE3NDI5MDY5OTkxMjNd","prev_token":null,"next_token":null}}`)
+	})
+	defer cleanup()
+
+	cmd := contacts.NewCmdContacts(f)
+	cmd.SetArgs([]string{"list", "--token", "WzE3NDI5MDY5OTkxMjNd"})
+	cmd.SetOut(buf)
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if strings.Contains(buf.String(), "Next page") {
+		t.Errorf("expected no next page footer on the last page, got:\n%s", buf.String())
+	}
+}
+
+func TestContactsListInvalidFilter(t *testing.T) {
+	handler := func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		io.WriteString(w, `{"errors":{"segment_id":["not found"]}}`)
+	}
+	expectError(t, handler, []string{"list", "--segment-id", "999"}, "API error 422: segment_id not found")
 }

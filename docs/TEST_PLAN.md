@@ -55,6 +55,7 @@ These were discovered during integration testing and are important for correct i
 | `GET /templates` | `{"data": [...], "pagination": {...}}` | Page-token pagination, no total |
 | `GET /api/subscription_topics` | `{"data": [...], "pagination": {...}}` | Token-scoped (no account ID); page-token pagination, no total; `403` with an empty body on accounts without subscription topics |
 | `GET /contacts/lists` | `[...]` | Flat array |
+| `GET /contacts/segments` | `{"data": [...], "pagination": {...}}` | Page-token pagination, no total; `GET /contacts/segments/{id}` adds `stats` |
 | `GET /contacts/fields` | `[...]` | Flat array |
 | `GET /account_accesses` | `[...]` | Flat array |
 | `GET /permissions/resources` | `[...]` | Flat array |
@@ -410,6 +411,27 @@ Prerequisite: Send an email with an attachment to the sandbox.
 
 **Cleanup:** Delete the campaign created in 23.7 and the contacts imported in 23.11.
 
+## 24. Contact Segments
+
+**Note:** Needs a contact list `<LIST_ID>` with a few contacts, one of them unsubscribed.
+
+| # | Test | Command | Expected |
+|---|------|---------|----------|
+| 24.1 | Create segment | `mailtrap contact-segments create --name "test-segment" --conditions '[[{"name":"list_ids","operator":"equal","value":[<LIST_ID>]}]]'` | New segment; CONDITIONS shows the condition |
+| 24.2 | List segments | `mailtrap contact-segments list` | Table with ID, NAME, CONDITIONS, CREATED AT, UPDATED AT; contains `test-segment` |
+| 24.3 | List segments (JSON) | `mailtrap contact-segments list --output json` | Valid JSON object with `data` and `pagination`; no `stats` |
+| 24.4 | Get segment | `mailtrap contact-segments get --id <SEGMENT_ID>` | CONTACTS is the number of contacts in the list, SUBSCRIBED CONTACTS one less |
+| 24.5 | Contacts of the segment | `mailtrap contacts list --segment-id <SEGMENT_ID>` | The list's contacts, the unsubscribed one included; with `--status subscribed` it is left out |
+| 24.6 | Rename only | `mailtrap contact-segments update --id <SEGMENT_ID> --name "test-segment-renamed"` | New name; CONDITIONS unchanged |
+| 24.7 | Clear conditions | `mailtrap contact-segments update --id <SEGMENT_ID> --conditions '[]'` | CONDITIONS is `[]`; `get` shows both counts `0` |
+| 24.8 | Conditions from file | `mailtrap contact-segments update --id <SEGMENT_ID> --conditions-file conditions.json` | CONDITIONS matches the file |
+| 24.9 | Invalid condition | `mailtrap contact-segments create --name "bad-segment" --conditions '[[{"name":"email","operator":"after","value":"x"}]]'` | `Error: API error 422: conditions group 1, condition 1: ...`; no segment created |
+| 24.10 | Duplicate name | `mailtrap contact-segments create --name "test-segment-renamed"` | `Error: API error 422: name has already been taken` |
+| 24.11 | Conditions not an array | `mailtrap contact-segments update --id <SEGMENT_ID> --conditions null` | `Error: invalid --conditions: must be a JSON array`; no request sent |
+| 24.12 | Update without flags | `mailtrap contact-segments update --id <SEGMENT_ID>` | Error: `at least one of --name, --conditions or --conditions-file is required` |
+| 24.13 | Delete segment | `mailtrap contact-segments delete --id <SEGMENT_ID>` | Success message; `get` then gives `API error 404` |
+| 24.14 | Get missing ID | `mailtrap contact-segments get` | Error: `--id is required` |
+
 ---
 
 ## Discovered Bugs / Issues
@@ -453,6 +475,7 @@ Run tests in dependency order so earlier tests create resources needed by later 
 21. **Configure** (local config only)
 22. **Inbound** (CRUD for folders/inboxes/forward rules; messages/threads need received mail)
 23. **Subscription Topics** (read-only topics; campaign, contact and suppression topic fields on accounts with and without topics)
+24. **Contact Segments** (CRUD; needs a contact list with contacts)
 
 ---
 
@@ -483,4 +506,5 @@ Run tests in dependency order so earlier tests create resources needed by later 
 | Configure | 1 | 2 |
 | Inbound | 24 | 30 |
 | Subscription Topics | 2 | 17 |
-| **Total** | **~117** | **~162** |
+| Contact Segments | 5 | 14 |
+| **Total** | **~122** | **~176** |

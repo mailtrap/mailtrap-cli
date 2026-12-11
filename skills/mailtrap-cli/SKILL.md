@@ -35,6 +35,7 @@ Table and text output show a summary and, for paginated lists, a `Next page: --<
 | Command | Items | Total | Next-page cursor → flag |
 |---------|-------|-------|-------------------------|
 | `contacts list` | `.data` | – | `.pagination.next_token` → `--token` (repeat the filters and `--per-page`) |
+| `contact-segments list` | `.data` | – | `.pagination.next_token` → `--token` (repeat `--per-page`) |
 | `inbound messages list` | `.data` | `.total_count` | `.last_id` → `--last-id` |
 | `inbound threads list` | `.data` | `.total_count` | `.last_id` → `--last-id` |
 | `email-logs list` | `.messages` | `.total_count` | `.next_page_cursor` → `--cursor` |
@@ -68,6 +69,7 @@ A `null` cursor means there are no more pages. `suppressions list` and `messages
 | `inbound` | Inbound email folders, inboxes, messages, threads & forward rules | [inbound.md](references/inbound.md) |
 | `contacts` | Contact management & import/export | [contacts.md](references/contacts.md) |
 | `contact-lists` | Contact list CRUD | [contacts.md](references/contacts.md) |
+| `contact-segments` | Contact segment CRUD, with contact counts on `get` | [contacts.md](references/contacts.md) |
 | `contact-fields` | Custom contact fields | [contacts.md](references/contacts.md) |
 | `email-campaigns` | Email campaign CRUD, sending lifecycle & stats | [email-campaigns.md](references/email-campaigns.md) |
 | `subscription-topics` | Subscription topics, and the topic fields on campaigns, contacts and suppressions | [subscription-topics.md](references/subscription-topics.md) |
@@ -91,6 +93,7 @@ A `null` cursor means there are no more pages. `suppressions list` and `messages
 - `sandbox-send` requires `--sandbox-id` — this is separate from the production `send` commands
 - Batch commands require a `--file` flag pointing to a valid JSON file; they do not accept inline JSON
 - Stats commands always require `--start-date` and `--end-date`
+- `contact-segments update` sends only the flags given. `--conditions` replaces all conditions; `--conditions '[]'` removes them
 - Message inspection commands (`messages html`, `messages raw`, etc.) require both `--sandbox-id` and `--id`
 - The `configure` command validates the token against the API before saving
 - Domain verification is handled through the Mailtrap web dashboard, not the CLI

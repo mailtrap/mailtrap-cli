@@ -1,0 +1,26 @@
+README.md
+  h_68ae9308e52348 165-166,208,229
+docs/TEST_PLAN.md
+  h_68ae9308e52348 53,201,210-213,421,472,486
+internal/commands/contacts/contacts.go
+  h_68ae9308e52348 14
+internal/commands/contacts/contacts_test.go
+  h_68ae9308e52348 9,685-881
+internal/commands/contacts/list.go
+  h_68ae9308e52348 1-99
+skills/mailtrap-cli/SKILL.md
+  h_68ae9308e52348 37
+skills/mailtrap-cli/references/contacts.md
+  h_68ae9308e52348 7-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6448acbee271754e1af269fcf4c668d2adeeece1",
+  "prompts": {},
+  "humans": {
+    "h_68ae9308e52348": {
+      "author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}

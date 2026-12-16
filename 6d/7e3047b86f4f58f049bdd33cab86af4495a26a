@@ -1,0 +1,24 @@
+internal/commands/contact_segments/contact_segments_test.go
+  h_68ae9308e52348 455-490
+internal/commands/contact_segments/get.go
+  h_68ae9308e52348 70-71,76-77
+internal/output/formatter_test.go
+  h_68ae9308e52348 540-554
+internal/output/page.go
+  h_68ae9308e52348 62
+internal/output/table.go
+  h_68ae9308e52348 4,45,47,74-82,99-106
+internal/output/text.go
+  h_68ae9308e52348 19,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6d7e3047b86f4f58f049bdd33cab86af4495a26a",
+  "prompts": {},
+  "humans": {
+    "h_68ae9308e52348": {
+      "author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}

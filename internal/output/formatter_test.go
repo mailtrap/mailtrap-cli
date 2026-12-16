@@ -537,3 +537,18 @@ func TestTableFormatter_InvalidData(t *testing.T) {
 		t.Error("expected error for invalid data, got nil")
 	}
 }
+
+func TestFormatters_KeepLargeIntegers(t *testing.T) {
+	data := json.RawMessage(`{"n":9007199254740993,"nested":[{"value":9007199254740993}]}`)
+	cols := []Column{{Header: "N", Field: "n"}, {Header: "NESTED", Field: "nested"}}
+
+	for _, format := range []Format{FormatTable, FormatText} {
+		var buf bytes.Buffer
+		if err := Print(&buf, format, data, cols); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got := strings.Count(buf.String(), "9007199254740993"); got != 2 {
+			t.Errorf("%s: expected both values kept, got:\n%s", format, buf.String())
+		}
+	}
+}

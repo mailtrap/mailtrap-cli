@@ -59,7 +59,7 @@ func lookup(body json.RawMessage, path ...string) string {
 		return ""
 	}
 	var v interface{}
-	if json.Unmarshal(body, &v) != nil {
+	if decodeNumbers(body, &v) != nil {
 		return ""
 	}
 	for _, key := range path {

@@ -67,13 +67,14 @@ func NewCmdGet(f *cmdutil.Factory) *cobra.Command {
 
 // withStats copies the counts from the nested stats object to the top level of
 // the segment, because table and text columns read top-level fields only.
-func withStats(data json.RawMessage) (map[string]interface{}, error) {
-	var segment map[string]interface{}
+func withStats(data json.RawMessage) (map[string]json.RawMessage, error) {
+	var segment map[string]json.RawMessage
 	if err := json.Unmarshal(data, &segment); err != nil {
 		return nil, err
 	}
 
-	stats, _ := segment["stats"].(map[string]interface{})
+	var stats map[string]json.RawMessage
+	_ = json.Unmarshal(segment["stats"], &stats)
 	segment["contacts_count"] = stats["contacts_count"]
 	segment["subscribed_contacts_count"] = stats["subscribed_contacts_count"]
 	return segment, nil

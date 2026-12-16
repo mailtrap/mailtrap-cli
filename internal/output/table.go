@@ -1,6 +1,7 @@
 package output
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -41,9 +42,9 @@ func toRows(data interface{}, columns []Column) ([][]string, error) {
 	}
 
 	var items []map[string]interface{}
-	if err := json.Unmarshal(raw, &items); err != nil {
+	if err := decodeNumbers(raw, &items); err != nil {
 		var item map[string]interface{}
-		if err := json.Unmarshal(raw, &item); err != nil {
+		if err := decodeNumbers(raw, &item); err != nil {
 			return nil, fmt.Errorf("data must be a JSON object or array")
 		}
 		items = []map[string]interface{}{item}
@@ -70,6 +71,15 @@ func formatValue(v interface{}) string {
 		return ""
 	}
 	switch val := v.(type) {
+	case json.Number:
+		if _, err := val.Int64(); err == nil {
+			return val.String()
+		}
+		f, err := val.Float64()
+		if err != nil {
+			return val.String()
+		}
+		return formatValue(f)
 	case float64:
 		if val == float64(int64(val)) {
 			return fmt.Sprintf("%d", int64(val))
@@ -85,4 +95,12 @@ func formatValue(v interface{}) string {
 			return fmt.Sprintf("%v", v)
 		}
 	}
+}
+
+// decodeNumbers decodes JSON like json.Unmarshal but keeps numbers as
+// json.Number, so integers above 2^53 print as the API returned them.
+func decodeNumbers(raw []byte, v interface{}) error {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	return dec.Decode(v)
 }

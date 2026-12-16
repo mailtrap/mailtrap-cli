@@ -452,3 +452,39 @@ func TestContactSegmentsDelete(t *testing.T) {
 func TestContactSegmentsDeleteMissingID(t *testing.T) {
 	expectError(t, []string{"delete"}, "--id is required")
 }
+
+// An Integer custom field takes values above 2^53, which a float64 rounds.
+const largeIntegerSegment = `{"id":12,"name":"High scores","conditions":` +
+	`[[{"name":"fields.score","operator":"greater_than","value":9007199254740993}]],` +
+	`"created_at":"2026-11-20T10:15:30.123Z","updated_at":"2026-11-21T08:02:11.456Z",` +
+	`"stats":{"contacts_count":340,"subscribed_contacts_count":310}}`
+
+func TestContactSegmentsKeepLargeIntegersInConditions(t *testing.T) {
+	commands := []struct {
+		args []string
+		body string
+	}{
+		{[]string{"list"}, `{"data":[` + largeIntegerSegment + `],"pagination":{"next_token":null}}`},
+		{[]string{"get", "--id", "12"}, `{"data":` + largeIntegerSegment + `}`},
+	}
+	for _, format := range []string{"table", "text"} {
+		for _, command := range commands {
+			body := command.body
+			t.Run(command.args[0]+" "+format, func(t *testing.T) {
+				f, buf, cleanup := setupTest(func(w http.ResponseWriter, r *http.Request) {
+					w.Header().Set("Content-Type", "application/json")
+					io.WriteString(w, body)
+				})
+				defer cleanup()
+
+				viper.Set("output", format)
+
+				run(t, f, buf, command.args...)
+
+				if !strings.Contains(buf.String(), `"value":9007199254740993`) {
+					t.Errorf("expected the condition value as the API returned it, got:\n%s", buf.String())
+				}
+			})
+		}
+	}
+}

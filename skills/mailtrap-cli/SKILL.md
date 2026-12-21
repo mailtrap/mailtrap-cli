@@ -44,7 +44,7 @@ Table and text output show a summary and, for paginated lists, a `Next page: --<
 | `templates list` | `.data` | — | `.pagination.next_token` → `--token` (repeat `--per-page`) |
 | `tracking-opt-outs list` | `.data` | — | `.last_id` → `--last-id` |
 
-A `null` cursor means there are no more pages. `suppressions list` and `messages list` return a bare array; pass the last item's `id` as `--last-id` for the next page.
+A `null` cursor means there are no more pages. `contacts list` gives a cursor for every full page, so its next page can be empty. `suppressions list` and `messages list` return a bare array; pass the last item's `id` as `--last-id` for the next page.
 
 ## Key Conventions
 

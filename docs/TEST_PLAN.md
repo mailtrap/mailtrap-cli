@@ -199,7 +199,7 @@ Tests are organized by endpoint group. Each test specifies:
 | 10.1 | Create contact | `mailtrap contacts create --email "test@integration.com"` | New contact in output |
 | 10.2 | Get contact | `mailtrap contacts get --id <CONTACT_ID>` | Single contact details |
 | 10.3 | Update contact | `mailtrap contacts update --id <CONTACT_ID> --first-name "Test"` | Updated contact; email unchanged |
-| 10.4 | List contacts | `mailtrap contacts list` | Table with ID, EMAIL, STATUS, CREATED_AT, UPDATED_AT; `Next page: --token <cursor>` when there are more than 25 contacts |
+| 10.4 | List contacts | `mailtrap contacts list` | Table with ID, EMAIL, STATUS, CREATED_AT, UPDATED_AT; `Next page: --token <cursor>` when the page is full (25 contacts) |
 | 10.5 | Import contacts | `mailtrap contacts import --file contacts.csv` | Import initiated |
 | 10.6 | Import status | `mailtrap contacts import-status --id <IMPORT_ID>` | Status details |
 | 10.7 | Export contacts | `mailtrap contacts export --status subscribed` | Export initiated |
@@ -213,6 +213,7 @@ Tests are organized by endpoint group. Each test specifies:
 | 10.15 | Next page keeps filters | `mailtrap contacts list --status subscribed --per-page 1`, then run the `Next page:` hint | Hint is `--token <cursor> --status subscribed --per-page 1`; it prints one other subscribed contact |
 | 10.16 | Invalid status filter | `mailtrap contacts list --status active` | `Error: API error 422: status must be one of: subscribed, unsubscribed` |
 | 10.17 | Empty filter | `mailtrap contacts list --status ""` | Error: `--status must not be empty`; no request sent |
+| 10.18 | Full last page | `mailtrap contacts list --list-id <LIST_ID> --per-page <LIST_SIZE>`, then run the `Next page:` hint | The first page has every contact of the list and a hint; the hint prints only the table header, with no `Next page:` line |
 
 **Cleanup:** Delete created contact.
 
@@ -493,7 +494,7 @@ Run tests in dependency order so earlier tests create resources needed by later 
 | Email Logs | 2 | 4 |
 | Contact Lists | 5 | 6 |
 | Contact Fields | 5 | 6 |
-| Contacts | 10 | 17 |
+| Contacts | 10 | 18 |
 | Projects | 5 | 6 |
 | Sandboxes | 10 | 11 |
 | Sandbox Send | 2 | 3 |
@@ -508,4 +509,4 @@ Run tests in dependency order so earlier tests create resources needed by later 
 | Inbound | 24 | 30 |
 | Subscription Topics | 2 | 17 |
 | Contact Segments | 5 | 14 |
-| **Total** | **~122** | **~177** |
+| **Total** | **~122** | **~178** |

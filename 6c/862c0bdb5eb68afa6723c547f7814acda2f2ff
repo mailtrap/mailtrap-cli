@@ -1,0 +1,25 @@
+docs/TEST_PLAN.md
+  s_f14bcf07558401::t_578dab04d682f4 215,496,511
+internal/commands/contacts/contacts_test.go
+  s_f14bcf07558401::t_ea426319b06d58 874-896
+internal/commands/contacts/list.go
+  s_f14bcf07558401::t_75f1fd0af50675 38-46
+skills/mailtrap-cli/references/contacts.md
+  s_f14bcf07558401::t_fdaaf5549f1a3d 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6c862c0bdb5eb68afa6723c547f7814acda2f2ff",
+  "prompts": {},
+  "sessions": {
+    "s_f14bcf07558401": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e16fa9f3-7003-4a0e-bed5-0cff3ccdb518",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}

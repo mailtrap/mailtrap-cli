@@ -552,3 +552,18 @@ func TestFormatters_KeepLargeIntegers(t *testing.T) {
 		}
 	}
 }
+
+func TestFormatters_KeepHTMLCharactersInNestedValues(t *testing.T) {
+	data := json.RawMessage(`{"conditions":[{"value":"R&D <x>"}]}`)
+	cols := []Column{{Header: "CONDITIONS", Field: "conditions"}}
+
+	for _, format := range []Format{FormatTable, FormatText} {
+		var buf bytes.Buffer
+		if err := Print(&buf, format, data, cols); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if want := `[{"value":"R&D <x>"}]`; !strings.Contains(buf.String(), want) {
+			t.Errorf("%s: expected %s, got:\n%s", format, want, buf.String())
+		}
+	}
+}

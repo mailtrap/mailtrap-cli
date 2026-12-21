@@ -89,8 +89,12 @@ func formatValue(v interface{}) string {
 		rv := reflect.ValueOf(v)
 		switch rv.Kind() {
 		case reflect.Slice, reflect.Map:
-			b, _ := json.Marshal(v)
-			return string(b)
+			// An Encoder can leave &, < and > as they are; json.Marshal escapes them.
+			var b bytes.Buffer
+			enc := json.NewEncoder(&b)
+			enc.SetEscapeHTML(false)
+			_ = enc.Encode(v)
+			return strings.TrimSuffix(b.String(), "\n")
 		default:
 			return fmt.Sprintf("%v", v)
 		}

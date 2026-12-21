@@ -1,0 +1,21 @@
+internal/output/formatter_test.go
+  s_f14bcf07558401::t_4254613833710f 555-569
+internal/output/table.go
+  s_f14bcf07558401::t_34881c2260da61 92-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fc685b657259ac6b2b3c4001005a9f51d3cc5db1",
+  "prompts": {},
+  "sessions": {
+    "s_f14bcf07558401": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e16fa9f3-7003-4a0e-bed5-0cff3ccdb518",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}

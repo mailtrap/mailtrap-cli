@@ -1,0 +1,23 @@
+docs/TEST_PLAN.md
+  s_f14bcf07558401::t_8bc45247e9c146 202,216,497,512
+skills/mailtrap-cli/SKILL.md
+  s_f14bcf07558401::t_df400c6d19f4f3 47
+skills/mailtrap-cli/references/contacts.md
+  s_f14bcf07558401::t_629d20de5505ba 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2de5b6606fa284c7bf3229d8c7988b17c43c72fa",
+  "prompts": {},
+  "sessions": {
+    "s_f14bcf07558401": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e16fa9f3-7003-4a0e-bed5-0cff3ccdb518",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}

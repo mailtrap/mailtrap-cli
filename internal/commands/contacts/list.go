@@ -35,6 +35,15 @@ func NewCmdList(f *cmdutil.Factory) *cobra.Command {
 		Short: "List contacts, one page at a time",
 		Long:  "List the account's contacts, one page at a time. Filters combine: a contact must match all of them.",
 		RunE: func(cmd *cobra.Command, args []string) error {
+			// The API ignores a blank filter, so an empty variable in a script
+			// would list every contact instead of failing.
+			if cmd.Flags().Changed("status") && strings.TrimSpace(status) == "" {
+				return fmt.Errorf("--status must not be empty")
+			}
+			if cmd.Flags().Changed("email") && strings.TrimSpace(email) == "" {
+				return fmt.Errorf("--email must not be empty")
+			}
+
 			c, err := f.NewClient()
 			if err != nil {
 				return err

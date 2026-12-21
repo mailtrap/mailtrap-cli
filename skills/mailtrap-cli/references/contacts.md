@@ -17,7 +17,7 @@ List the account's contacts, one page at a time. Filters combine: a contact must
 | `--per-page` | int | No | Number of contacts per page (default 25, max 50) |
 | `--token` | string | No | Cursor for the next page, from `next_token` of the previous response |
 
-The token is a cursor, not a page number, and there is no total count. The next page needs the same filters and page size, so the `Next page:` footer repeats them: `Next page: --token <cursor> --segment-id 12 --status subscribed`. An unknown `--status`, an unknown `--segment-id` or a malformed `--token` gets `API error 422` instead of being ignored.
+The token is a cursor, not a page number, and there is no total count. The next page needs the same filters and page size, so the `Next page:` footer repeats them: `Next page: --token <cursor> --segment-id 12 --status subscribed`. An unknown `--status`, an unknown `--segment-id` or a malformed `--token` gets `API error 422` instead of being ignored. An empty `--status` or `--email` fails before the request is sent.
 
 **Output:** Table of contacts with ID, email, status, and creation and update times (Unix milliseconds). With `--output json`, the full response object is printed: `.data` holds the contacts (with `list_ids` and `fields`) and `.pagination.next_token` the next cursor (`null` on the last page).
 

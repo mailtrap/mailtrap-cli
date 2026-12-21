@@ -212,6 +212,7 @@ Tests are organized by endpoint group. Each test specifies:
 | 10.14 | Filter contacts | `mailtrap contacts list --list-id <LIST_ID> --status subscribed --email "@example.com"` | Only subscribed contacts of that list whose email contains `@example.com` |
 | 10.15 | Next page keeps filters | `mailtrap contacts list --status subscribed --per-page 1`, then run the `Next page:` hint | Hint is `--token <cursor> --status subscribed --per-page 1`; it prints one other subscribed contact |
 | 10.16 | Invalid status filter | `mailtrap contacts list --status active` | `Error: API error 422: status must be one of: subscribed, unsubscribed` |
+| 10.17 | Empty filter | `mailtrap contacts list --status ""` | Error: `--status must not be empty`; no request sent |
 
 **Cleanup:** Delete created contact.
 
@@ -492,7 +493,7 @@ Run tests in dependency order so earlier tests create resources needed by later 
 | Email Logs | 2 | 4 |
 | Contact Lists | 5 | 6 |
 | Contact Fields | 5 | 6 |
-| Contacts | 10 | 16 |
+| Contacts | 10 | 17 |
 | Projects | 5 | 6 |
 | Sandboxes | 10 | 11 |
 | Sandbox Send | 2 | 3 |
@@ -507,4 +508,4 @@ Run tests in dependency order so earlier tests create resources needed by later 
 | Inbound | 24 | 30 |
 | Subscription Topics | 2 | 17 |
 | Contact Segments | 5 | 14 |
-| **Total** | **~122** | **~176** |
+| **Total** | **~122** | **~177** |

@@ -871,6 +871,29 @@ func TestContactsListLastPage(t *testing.T) {
 	}
 }
 
+func TestContactsListEmptyFilter(t *testing.T) {
+	cases := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"empty status", []string{"list", "--status", ""}, "--status must not be empty"},
+		{"blank status", []string{"list", "--status", "  "}, "--status must not be empty"},
+		{"empty email", []string{"list", "--email", ""}, "--email must not be empty"},
+		{"blank email", []string{"list", "--email", "  "}, "--email must not be empty"},
+	}
+
+	noRequest := func(w http.ResponseWriter, r *http.Request) {
+		t.Error("unexpected request")
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			expectError(t, noRequest, tc.args, tc.want)
+		})
+	}
+}
+
 func TestContactsListInvalidFilter(t *testing.T) {
 	handler := func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

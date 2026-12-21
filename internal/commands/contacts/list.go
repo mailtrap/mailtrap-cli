@@ -71,7 +71,7 @@ func NewCmdList(f *cmdutil.Factory) *cobra.Command {
 			}
 			if cmd.Flags().Changed("email") {
 				query.Set("email", email)
-				nextArgs = append(nextArgs, "--email "+shellQuote(email))
+				nextArgs = append(nextArgs, "--email "+cmdutil.ShellQuote(email))
 			}
 			if cmd.Flags().Changed("per-page") {
 				query.Set("per_page", fmt.Sprintf("%d", perPage))
@@ -101,8 +101,4 @@ func NewCmdList(f *cmdutil.Factory) *cobra.Command {
 	cmd.Flags().StringVar(&token, "token", "", "Cursor for the next page (next_token from the previous response)")
 
 	return cmd
-}
-
-func shellQuote(s string) string {
-	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }

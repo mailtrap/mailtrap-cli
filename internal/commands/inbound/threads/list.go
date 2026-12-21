@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
-	"strings"
 
 	"github.com/mailtrap/mailtrap-cli/internal/client"
 	"github.com/mailtrap/mailtrap-cli/internal/cmdutil"
@@ -64,7 +63,7 @@ func NewCmdList(f *cmdutil.Factory) *cobra.Command {
 
 			page := threadsPage
 			if search != "" {
-				page.NextArgs = "--search " + shellQuote(search)
+				page.NextArgs = "--search " + cmdutil.ShellQuote(search)
 			}
 
 			return output.PrintPage(f.IOStreams.Out, cmdutil.GetOutputFormat(), resp, page, threadColumns)
@@ -76,8 +75,4 @@ func NewCmdList(f *cmdutil.Factory) *cobra.Command {
 	cmd.Flags().StringVar(&search, "search", "", "Search threads by subject or address")
 
 	return cmd
-}
-
-func shellQuote(s string) string {
-	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }

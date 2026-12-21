@@ -31,3 +31,9 @@ func RequireFlag(name, value string) error {
 	}
 	return nil
 }
+
+// ShellQuote quotes s for a POSIX shell, so a next-page hint can be pasted
+// back as is.
+func ShellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}

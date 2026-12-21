@@ -1,0 +1,23 @@
+internal/cmdutil/flags.go
+  s_9f5a092d19c753::t_5ccdfd0f2417c8 34-39
+internal/commands/contacts/list.go
+  s_9f5a092d19c753::t_d98746fae7fe1b 74
+internal/commands/inbound/threads/list.go
+  s_9f5a092d19c753::t_2316baaec358ce 66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "364a5635ec40f259b330a186f2127740f6db7f41",
+  "prompts": {},
+  "sessions": {
+    "s_9f5a092d19c753": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0b8c518-94e7-4a87-abd3-d067e2af0833",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}

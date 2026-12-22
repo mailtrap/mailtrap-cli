@@ -11,6 +11,7 @@ func NewCmdContacts(f *cmdutil.Factory) *cobra.Command {
 		Short: "Manage contacts",
 	}
 
+	cmd.AddCommand(NewCmdList(f))
 	cmd.AddCommand(NewCmdGet(f))
 	cmd.AddCommand(NewCmdCreate(f))
 	cmd.AddCommand(NewCmdUpdate(f))

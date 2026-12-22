@@ -15,6 +15,7 @@ import (
 	"github.com/mailtrap/mailtrap-cli/internal/commands/configure"
 	"github.com/mailtrap/mailtrap-cli/internal/commands/contact_fields"
 	"github.com/mailtrap/mailtrap-cli/internal/commands/contact_lists"
+	"github.com/mailtrap/mailtrap-cli/internal/commands/contact_segments"
 	"github.com/mailtrap/mailtrap-cli/internal/commands/contacts"
 	"github.com/mailtrap/mailtrap-cli/internal/commands/domains"
 	email_logs "github.com/mailtrap/mailtrap-cli/internal/commands/email_logs"
@@ -79,6 +80,7 @@ func NewRootCmd(f *cmdutil.Factory) *cobra.Command {
 	// Contacts / Promotional
 	cmd.AddCommand(contacts.NewCmdContacts(f))
 	cmd.AddCommand(contact_lists.NewCmdContactLists(f))
+	cmd.AddCommand(contact_segments.NewCmdContactSegments(f))
 	cmd.AddCommand(contact_fields.NewCmdContactFields(f))
 	cmd.AddCommand(emailcampaigns.NewCmdEmailCampaigns(f))
 	cmd.AddCommand(subscriptiontopics.NewCmdSubscriptionTopics(f))

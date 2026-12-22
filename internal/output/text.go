@@ -16,10 +16,10 @@ func (f *TextFormatter) Format(w io.Writer, data interface{}, columns []Column) 
 
 	// Try as array
 	var items []map[string]interface{}
-	if err := json.Unmarshal(raw, &items); err != nil {
+	if err := decodeNumbers(raw, &items); err != nil {
 		// Single object
 		var item map[string]interface{}
-		if err := json.Unmarshal(raw, &item); err != nil {
+		if err := decodeNumbers(raw, &item); err != nil {
 			return fmt.Errorf("data must be a JSON object or array")
 		}
 		items = []map[string]interface{}{item}
